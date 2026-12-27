@@ -279,41 +279,6 @@ const AdminDashboard = () => {
                             gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', 
                             gap: '20px' 
                         }}>
-                            {/* Revenue Flow Visualizer Bar */}
-                            <div className="white-glass-card" style={{ padding: '28px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                        <BarChart2 size={18} color="#1C2A2B" />
-                                        <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '600', color: '#1C2A2B' }}>Revenue Trajectory</h3>
-                                    </div>
-                                    <span style={{ fontSize: '12px', color: '#16A34A', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '2px' }}>
-                                        <TrendingUp size={14} /> +12.5%
-                                    </span>
-                                </div>
-                                
-                                <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: '130px', paddingTop: '10px', gap: '12px' }}>
-                                    {[
-                                        { month: 'Jan', height: '40%' },
-                                        { month: 'Feb', height: '60%' },
-                                        { month: 'Mar', height: '35%' },
-                                        { month: 'Apr', height: '80%' },
-                                        { month: 'May', height: '65%' },
-                                        { month: 'Jun', height: '95%', active: true }
-                                    ].map((bar, idx) => (
-                                        <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-                                            <div style={{
-                                                width: '100%',
-                                                height: bar.height,
-                                                background: bar.active ? '#1C2A2B' : '#E2E8F0',
-                                                borderRadius: '6px',
-                                                transition: 'all 0.3s ease'
-                                            }} />
-                                            <span style={{ fontSize: '11px', color: bar.active ? '#1C2A2B' : '#64748B', fontWeight: bar.active ? '600' : '400' }}>{bar.month}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
                             {/* Operational System Health */}
                             <div className="white-glass-card" style={{ padding: '28px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>

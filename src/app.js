@@ -15,16 +15,15 @@ const allowedOrigins = [
     process.env.FRONTEND_URL,
 ].filter(Boolean)
 
-app.use(cors({
-    origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin) || /\.onrender\.com$/.test(origin)) {
-            return callback(null, true)
-        }
-
-        return callback(new Error('Not allowed by CORS'))
-    },
-    credentials: true
-}));
+app.use(cors((req, callback) => {
+    const origin = req.headers.origin
+    // Browsers send Origin on same-origin POSTs too, so the site's own host is allowed
+    const sameOrigin = origin && new URL(origin, 'http://x').host === req.headers.host
+    if (!origin || sameOrigin || allowedOrigins.includes(origin)) {
+        return callback(null, { origin: true, credentials: true })
+    }
+    callback(new Error('Not allowed by CORS'))
+}))
 
 app.use(express.json())
 app.use(cookieParser())

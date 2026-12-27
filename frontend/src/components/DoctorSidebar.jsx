@@ -1,3 +1,4 @@
+import API from '../services/api';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
@@ -19,6 +20,7 @@ const DoctorSidebar = () => {
     const isActive = (path) => location.pathname === path;
 
     const handleLogout = () => {
+        API.post('/auth/logout').catch(() => {}); // clears the session cookie
         localStorage.clear();
         navigate('/login');
     };

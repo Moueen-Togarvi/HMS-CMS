@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { 
     ShieldCheck, 
     Stethoscope, 
@@ -67,18 +67,6 @@ const Login = () => {
 
     const currentTheme = themeConfig[selectedRole];
 
-    // Demo Credentials Helper
-    const demoCredentials = [
-        { role: 'admin', label: 'Admin Access', email: 'admin@gmail.com', pass: '123456password' },
-        { role: 'doctor', label: 'Doctor Portal', email: 'doctor@gmail.com', pass: 'doc123' },
-        { role: 'staff', label: 'Staff Workdesk', email: 'staff@gmail.com', pass: 'staf123' }
-    ];
-
-    const applyDemoCreds = (cred) => {
-        setSelectedRole(cred.role);
-        setFormData({ email: cred.email, password: cred.pass });
-        showToast(`Auto-filled ${cred.label} demo credentials`, 'success');
-    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -269,64 +257,6 @@ const Login = () => {
                             </div>
                         </div>
 
-                        <div style={{ marginBottom: '24px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0284C7', marginBottom: '6px' }}>
-                                <Sparkles size={15} />
-                                <span style={{ fontSize: '12px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Instant Portal Switch</span>
-                            </div>
-                            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: '#0F172A' }}>
-                                Sample Login Accounts
-                            </h3>
-                            <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: '#64748B', lineHeight: '1.4' }}>
-                                Click on any account below to auto-fill credentials and test different user portals.
-                            </p>
-                        </div>
-
-                        {/* Interactive Demo Cards */}
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                            {demoCredentials.map((cred) => {
-                                const isSelected = selectedRole === cred.role;
-                                const theme = themeConfig[cred.role];
-                                const IconComp = theme.icon;
-
-                                return (
-                                    <div 
-                                        key={cred.role} 
-                                        className="demo-card" 
-                                        onClick={() => applyDemoCreds(cred)}
-                                        style={{
-                                            borderColor: isSelected ? theme.primary : '#E2E8F0',
-                                            background: isSelected ? theme.lightBg : '#FFFFFF',
-                                            boxShadow: isSelected ? `0 0 0 1px ${theme.primary}` : 'none'
-                                        }}
-                                    >
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                            <div style={{
-                                                width: '34px',
-                                                height: '34px',
-                                                borderRadius: '8px',
-                                                background: isSelected ? theme.primary : '#F1F5F9',
-                                                color: isSelected ? '#FFFFFF' : '#64748B',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center'
-                                            }}>
-                                                <IconComp size={18} />
-                                            </div>
-                                            <div>
-                                                <div style={{ fontSize: '13px', fontWeight: '600', color: '#1C2A2B' }}>
-                                                    {cred.label}
-                                                </div>
-                                                <div style={{ fontSize: '11px', color: '#64748B', fontFamily: 'monospace' }}>
-                                                    {cred.email}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <KeyRound size={14} style={{ color: isSelected ? theme.primary : '#94A3B8' }} />
-                                    </div>
-                                );
-                            })}
-                        </div>
                     </div>
 
                     <div style={{ marginTop: '28px', paddingTop: '16px', borderTop: '1px solid #E2E8F0', fontSize: '12px', color: '#94A3B8' }}>
@@ -438,13 +368,6 @@ const Login = () => {
                         </button>
                     </form>
 
-                    {/* Register Redirection Footer */}
-                    <p style={{ marginTop: '24px', textAlign: 'center', fontSize: '13px', color: '#64748B', margin: '24px 0 0 0' }}>
-                        Don't have an registered account?{' '}
-                        <Link to="/register" style={{ color: currentTheme.primary, fontWeight: '600', textDecoration: 'none' }}>
-                            Register here
-                        </Link>
-                    </p>
 
                 </div>
 

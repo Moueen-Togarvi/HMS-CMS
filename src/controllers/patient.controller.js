@@ -12,7 +12,7 @@ async function addPatient(req, res) {
         }
 
         // Image upload to ImageKit
-        const imageResult = await uploadFile(req.file.buffer.toString("base64"));
+        const imageResult = await uploadFile(req.file.buffer, req.file.mimetype);
 
         const patient = await patientModel.create({
             name,

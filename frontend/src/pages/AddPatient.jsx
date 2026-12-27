@@ -425,7 +425,7 @@ const AddPatient = () => {
                                             Click to upload image
                                         </div>
                                         <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '3px' }}>
-                                            Supports JPG, PNG or WEBP (Max 5MB)
+                                            Supports JPG, PNG or WEBP (Max 1MB)
                                         </div>
                                     </div>
                                 )}

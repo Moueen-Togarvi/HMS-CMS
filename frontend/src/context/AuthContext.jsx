@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import API from '../services/api';
 
 const AuthContext = createContext();
 
@@ -17,6 +18,7 @@ const [user, setUser] = useState(() => {
     };
 
     const logout = () => {
+        API.post('/auth/logout').catch(() => {}); // clears the session cookie
         setUser(null);
         localStorage.removeItem('hms_user');
     };

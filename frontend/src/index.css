@@ -12,3 +12,10 @@ html, body, #root {
     padding: 0;
     overflow-x: hidden;
 }
+/* Small screens: let wide tables scroll and headers wrap instead of being cut off */
+@media (max-width: 640px) {
+    div:has(> table) { overflow-x: auto !important; }
+    main { min-width: 0; padding-left: 14px !important; padding-right: 14px !important; }
+    main div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 12px; }
+    main input, main select { max-width: 100%; }
+}

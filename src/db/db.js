@@ -1,13 +1,39 @@
 const mongoose = require('mongoose')
+const bcrypt = require('bcryptjs')
+const userModel = require('../model/user.model')
 
-async function ConnectDB() {
+let connecting
+
+// First admin, from env vars, only while no admin exists
+async function ensureAdmin() {
+    const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return
+    if (await userModel.exists({ role: 'admin' })) return
     try {
-        await mongoose.connect(process.env.MONGO_URI)
-        console.log("DB connected Successfully!")
+        await userModel.create({
+            username: 'admin',
+            email: ADMIN_EMAIL,
+            password: await bcrypt.hash(ADMIN_PASSWORD, 10),
+            role: 'admin'
+        })
     } catch (error) {
-        console.log("DB Connection Error:", error)
-        throw error
+        if (error.code !== 11000) throw error // another instance created it first
     }
+}
+
+// Reuses one connection, which matters on serverless hosts
+function ConnectDB() {
+    if (!connecting) {
+        connecting = mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 8000 })
+            .then(ensureAdmin)
+            .then(() => console.log("DB connected Successfully!"))
+            .catch((error) => {
+                connecting = undefined
+                console.log("DB Connection Error:", error)
+                throw error
+            })
+    }
+    return connecting
 }
 
 module.exports = ConnectDB

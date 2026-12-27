@@ -109,3 +109,19 @@ exports.deleteDoctor = async (req, res) => {
         res.status(500).json({ message: 'Error deleting doctor', error: err.message });
     }
 };
+
+exports.updateDoctor = async (req, res) => {
+    try {
+        const fields = ['name', 'specialty', 'roomNo', 'fee', 'timing', 'status'];
+        const changes = Object.fromEntries(
+            fields.filter((key) => req.body[key] !== undefined).map((key) => [key, req.body[key]])
+        );
+        const doctor = await Doctor.findByIdAndUpdate(req.params.id, changes, { new: true, runValidators: true });
+        if (!doctor) {
+            return res.status(404).json({ message: 'Doctor not found.' });
+        }
+        res.status(200).json({ message: 'Doctor updated.', doctor });
+    } catch (err) {
+        res.status(500).json({ message: 'Error updating doctor', error: err.message });
+    }
+};

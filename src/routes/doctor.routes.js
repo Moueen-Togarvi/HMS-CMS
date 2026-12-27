@@ -7,6 +7,7 @@ router.get('/dashboard', verifyToken, doctorController.getDoctorDashboardStats);
 router.get('/all', verifyToken, doctorController.getAllDoctors);
 router.get('/patients', verifyToken, doctorController.getDoctorPatients);
 router.post('/add', verifyToken, isAdmin, doctorController.addDoctor);
-router.delete('/:id', verifyToken, isAdmin, doctorController.deleteDoctor);
+router.put('/update/:id', verifyToken, isAdmin, doctorController.updateDoctor);
+router.delete(['/delete/:id', '/:id'], verifyToken, isAdmin, doctorController.deleteDoctor);
 
 module.exports = router;

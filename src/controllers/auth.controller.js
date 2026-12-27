@@ -9,6 +9,18 @@ function sanitizeUser(user) {
     return userData
 }
 
+// On Vercel the site and API share one origin; split hosting needs a cross-site cookie
+const cookieOptions = {
+    httpOnly: true,
+    secure: true,
+    sameSite: process.env.VERCEL ? 'lax' : 'none'
+}
+
+function logout(req, res) {
+    res.clearCookie('token', cookieOptions)
+    res.status(200).json({ message: 'Logged out.' })
+}
+
 async function register(req, res) {
     const { username, email, password, role = 'staff' } = req.body
 
@@ -29,14 +41,6 @@ async function register(req, res) {
         role
     })
 
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.TOKEN)
-    res.cookie('token', token, {
-    httpOnly: true,
-    secure: true,      // Railway HTTPS use karta hai, is liye true lazmi hai
-    sameSite: 'none',  // Localhost frontend aur Railway backend ke beech cookie allow karne ke liye
-    maxAge: 24 * 60 * 60 * 1000 // 1 din ka time
-});
-
     res.status(201).json({
         message: 'User Registered Successfully!',
         user: sanitizeUser(user)
@@ -49,22 +53,17 @@ async function login(req, res) {
     const user = await userModel.findOne({ email })
 
     if (!user) {
-        return res.status(401).json({ message: 'Account not found!' })
+        return res.status(401).json({ message: 'Incorrect email or password.' })
     }
 
     const validPassword = await bcrypt.compare(password, user.password)
 
     if (!validPassword) {
-        return res.status(401).json({ message: 'Incorrect Password!' })
+        return res.status(401).json({ message: 'Incorrect email or password.' })
     }
 
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.TOKEN)
-    res.cookie('token', token, {
-    httpOnly: true,
-    secure: true,      // Railway HTTPS use karta hai, is liye true lazmi hai
-    sameSite: 'none',  // Localhost frontend aur Railway backend ke beech cookie allow karne ke liye
-    maxAge: 24 * 60 * 60 * 1000 // 1 din ka time
-});
+    const token = jwt.sign({ id: user._id, role: user.role }, process.env.TOKEN, { expiresIn: '1d' })
+    res.cookie('token', token, { ...cookieOptions, maxAge: 24 * 60 * 60 * 1000 })
 
     res.status(200).json({
         message: 'Login Successful!',
@@ -161,6 +160,9 @@ async function changePassword(req, res) {
 
 async function deleteUser(req, res) {
     try {
+        if (req.params.id === req.user.id) {
+            return res.status(400).json({ message: 'You cannot delete your own account.' })
+        }
         const user = await userModel.findById(req.params.id)
         if (!user) {
             return res.status(404).json({ message: 'User not found.' })
@@ -177,4 +179,4 @@ async function deleteUser(req, res) {
     }
 }
 
-module.exports = { register, login, registerStaff, getAllUsers, updateProfile, changePassword, deleteUser }
+module.exports = { register, login, logout, registerStaff, getAllUsers, updateProfile, changePassword, deleteUser }

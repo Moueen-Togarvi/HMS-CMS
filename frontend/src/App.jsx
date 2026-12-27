@@ -8,7 +8,6 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { AuthProvider } from "./context/AuthContext";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
 import StaffDashboard from "./pages/StaffDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -41,7 +40,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/staff-dashboard" element={<ProtectedRoute allowedRole="staff"><StaffDashboard /></ProtectedRoute>}/>
           <Route  path="/admin-dashboard"  element={  <ProtectedRoute allowedRole="admin">  <AdminDashboard /></ProtectedRoute>}/>
           <Route path="/patients" element={<PatientList />} />
