@@ -1,9 +1,16 @@
 {
+  "framework": null,
   "installCommand": "npm ci && npm --prefix frontend ci",
   "buildCommand": "VITE_API_URL=/api npm --prefix frontend run build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
