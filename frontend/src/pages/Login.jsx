@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +21,7 @@ const Login = () => {
     const [formData, setFormData] = useState({ email: '', password: '' });
     const [loading, setLoading] = useState(false);
     const [selectedRole, setSelectedRole] = useState('admin'); // 'admin' | 'doctor' | 'staff'
+    const [demo, setDemo] = useState({ password: '', accounts: [] });
     const { login } = useAuth();
     const navigate = useNavigate();
 
@@ -68,12 +69,28 @@ const Login = () => {
     const currentTheme = themeConfig[selectedRole];
 
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    useEffect(() => {
+        API.get('/auth/demo-accounts')
+            .then((res) => setDemo(res.data))
+            .catch(() => {}); // the normal form still works
+    }, []);
 
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        return signIn(formData);
+    };
+
+    const signInAsDemo = ({ role, email }) => {
+        const credentials = { email, password: demo.password };
+        setSelectedRole(role);
+        setFormData(credentials);
+        return signIn(credentials);
+    };
+
+    const signIn = async (credentials) => {
         try {
             setLoading(true);
-            const res = await API.post('/auth/login', formData);
+            const res = await API.post('/auth/login', credentials);
             
             // Fetch user returned from Backend
             const userData = res.data.user || res.data; 
@@ -368,6 +385,27 @@ const Login = () => {
                         </button>
                     </form>
 
+                    {demo.accounts.length > 0 && (
+                        <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #E2E8F0' }}>
+                            <p style={{ margin: '0 0 10px', textAlign: 'center', fontSize: '13px', color: '#64748B' }}>
+                                Or sign in with a demo account
+                            </p>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                {demo.accounts.map((account) => (
+                                    <button
+                                        key={account.role}
+                                        type="button"
+                                        className="demo-card"
+                                        disabled={loading}
+                                        onClick={() => signInAsDemo(account)}
+                                        style={{ flex: 1, justifyContent: 'center', fontSize: '13px', fontWeight: '600', color: themeConfig[account.role].primary }}
+                                    >
+                                        As {account.role[0].toUpperCase() + account.role.slice(1)}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                 </div>
 

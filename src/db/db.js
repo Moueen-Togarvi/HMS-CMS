@@ -1,14 +1,15 @@
 const mongoose = require('mongoose')
 const bcrypt = require('bcryptjs')
 const userModel = require('../model/user.model')
+const { DEMO_DOMAIN } = require('../services/demo.service')
 
 let connecting
 
-// First admin, from env vars, only while no admin exists
+// First admin, from env vars, only while no admin exists besides the demo one
 async function ensureAdmin() {
     const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env
     if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return
-    if (await userModel.exists({ role: 'admin' })) return
+    if (await userModel.exists({ role: 'admin', email: { $not: new RegExp(`${DEMO_DOMAIN}$`) } })) return
     try {
         await userModel.create({
             username: 'admin',

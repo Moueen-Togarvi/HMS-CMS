@@ -2,6 +2,7 @@ const userModel = require('../model/user.model')
 const Doctor = require('../model/Doctor.model')
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcryptjs')
+const { getDemoPassword, isDemoEmail, ensureDemoAccount } = require('../services/demo.service')
 
 function sanitizeUser(user) {
     const userData = user.toObject ? user.toObject() : { ...user }
@@ -50,9 +51,10 @@ async function register(req, res) {
 async function login(req, res) {
     const { email, password } = req.body
 
+    if (isDemoEmail(email)) await ensureDemoAccount(email, password)
     const user = await userModel.findOne({ email })
 
-    if (!user) {
+    if (!user || (isDemoEmail(email) && !getDemoPassword())) {
         return res.status(401).json({ message: 'Incorrect email or password.' })
     }
 
