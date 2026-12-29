@@ -31,7 +31,7 @@ async function ensureDemoAccount(email, password) {
         : await userModel.create({ username: demo.username, email, password: hash, role: demo.role })
     if (demo.role === 'doctor' && !await Doctor.findOne({ userId: user._id })) {
         await Doctor.create({
-            userId: user._id, name: 'Dr. Ahmed Raza', specialty: 'General Medicine', roomNo: 'OPD 101', fee: 1500
+            userId: user._id, name: 'Ahmed Raza', specialty: 'General Medicine', roomNo: 'OPD 101', fee: 1500
         })
     }
 }
