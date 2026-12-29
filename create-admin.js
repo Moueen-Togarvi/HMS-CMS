@@ -1,17 +1,17 @@
-const bcrypt = require('bcryptjs');
-const mongoose = require('mongoose');
+// Creates the first admin from ADMIN_EMAIL and ADMIN_PASSWORD: node create-admin.js
 require('dotenv').config();
-const userModel = require('./src/model/user.model');
+const pool = require('./src/db/pool');
+const ConnectDB = require('./src/db/db');
 
 (async () => {
-  await mongoose.connect(process.env.MONGO_URI);
-  const existing = await userModel.findOne({ email: 'admin@hms.com' });
-  if (!existing) {
-    const hash = await bcrypt.hash('admin123', 10);
-    await userModel.create({ username: 'admin', email: 'admin@hms.com', password: hash, role: 'admin' });
-    console.log('created admin account');
-  } else {
-    console.log('admin account already exists');
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD first.');
   }
-  await mongoose.disconnect();
-})();
+  await ConnectDB();
+  console.log('An admin account is ready.');
+})()
+  .catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  })
+  .finally(() => pool.end());

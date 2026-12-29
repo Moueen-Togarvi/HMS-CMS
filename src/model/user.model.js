@@ -1,27 +1,8 @@
-const mongoose = require("mongoose")
+const defineTable = require('../db/table')
 
-const userSchema = new mongoose.Schema({
-    username: {
-        type: String,
-        unique: true,
-        required: true
-    },
-    email: {
-        type: String,
-        unique: true,
-        required: true
-    },
-    password: {
-        type: String,
-        required: true
-    },
-    role: {
-        type: String,
-        enum: ['admin', 'staff' , "doctor"],
-        default: 'staff'
-    }
-}, { timestamps: true })
-
-const userModel = mongoose.model('user', userSchema)
-
-module.exports = userModel
+module.exports = defineTable('users', {
+    username: { type: 'text', required: true },
+    email: { type: 'text', required: true },
+    password: { type: 'text', required: true },
+    role: { type: 'text', values: ['admin', 'staff', 'doctor'], default: 'staff' }
+})

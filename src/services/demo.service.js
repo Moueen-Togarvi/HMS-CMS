@@ -26,12 +26,10 @@ async function ensureDemoAccount(email, password) {
     if (intact) return
 
     const hash = await bcrypt.hash(password, 10)
-    const user = await userModel.findOneAndUpdate(
-        { email },
-        { $set: { password: hash, role: demo.role }, $setOnInsert: { username: demo.username } },
-        { upsert: true, returnDocument: 'after' }
-    )
-    if (demo.role === 'doctor' && !await Doctor.exists({ userId: user._id })) {
+    const user = existing
+        ? await userModel.update(existing._id, { password: hash, role: demo.role })
+        : await userModel.create({ username: demo.username, email, password: hash, role: demo.role })
+    if (demo.role === 'doctor' && !await Doctor.findOne({ userId: user._id })) {
         await Doctor.create({
             userId: user._id, name: 'Dr. Ahmed Raza', specialty: 'General Medicine', roomNo: 'OPD 101', fee: 1500
         })
@@ -47,4 +45,4 @@ function demoAccounts(req, res) {
     })
 }
 
-module.exports = { getDemoPassword, isDemoEmail, ensureDemoAccount, demoAccounts, DEMO_DOMAIN }
+module.exports = { getDemoPassword, isDemoEmail, ensureDemoAccount, demoAccounts, DEMO_DOMAIN, DEMO_ACCOUNTS }

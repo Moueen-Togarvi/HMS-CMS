@@ -2,13 +2,16 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const Report = require('../model/Report.model');
+const patientModel = require('../model/patient.model');
 const { verifyToken } = require('../middlewares/auth.middleware');
 
 const upload = multer({ storage: multer.memoryStorage() });
 
 router.get('/all', verifyToken, async (req, res) => {
     try {
-        const reports = await Report.find().populate('patientId', 'name age disease').sort({ createdAt: -1 });
+        const reports = await patientModel.fillIn(
+            await Report.find({}, '"createdAt" DESC'), 'patientId', ['name', 'age', 'gender', 'disease']
+        );
         res.status(200).json({ reports });
     } catch (error) {
         res.status(500).json({ message: error.message });

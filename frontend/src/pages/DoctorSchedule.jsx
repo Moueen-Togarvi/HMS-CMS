@@ -39,10 +39,12 @@ const DoctorSchedule = () => {
         try {
             const res = await API.get('/doctor/profile');
             if (res.data) {
+                // Saved as one line, such as "Monday to Saturday 09:00 AM - 02:00 PM"
+                const [, days, hours] = (res.data.timing || '').match(/^(.*?)\s*(\d{1,2}:\d{2}.*)$/) || [];
                 const fetchedData = {
                     roomNo: res.data.roomNo || 'OPD Room 102',
-                    days: res.data.timing ? (res.data.timing.includes(' ') ? res.data.timing.split(' ')[0] : res.data.timing) : 'Monday to Saturday',
-                    timing: res.data.timing ? (res.data.timing.includes(' ') ? res.data.timing.split(' ').slice(1).join(' ') : res.data.timing) : '09:00 AM - 02:00 PM',
+                    days: days || 'Monday to Saturday',
+                    timing: hours || '09:00 AM - 02:00 PM',
                     status: res.data.status || 'Available',
                     fee: res.data.fee || 1000
                 };

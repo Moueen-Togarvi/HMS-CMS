@@ -74,7 +74,7 @@ const AdminManageAccounts = () => {
             const formattedDocs = docs.map(doc => ({
                 _id: doc._id || doc.id,
                 name: doc.name || doc.doctorName,
-                email: doc.email || `${(doc.name || 'doctor').toLowerCase().replace(/\s+/g, '')}@hospital.com`,
+                email: doc.email || doc.userId?.email || `${(doc.name || 'doctor').toLowerCase().replace(/\s+/g, '')}@hospital.com`,
                 role: 'doctor',
                 specialty: doc.specialty || doc.specialization,
                 roomNo: doc.roomNo || doc.room,

@@ -1,45 +1,15 @@
-const mongoose = require('mongoose')
+const defineTable = require('../db/table')
 
-const patientSchema = new mongoose.Schema({
-    name: {
-        type: String,
-        required: true
-    },
-    age: {
-        type: Number,
-        required: true
-    },
-    disease: {
-        type: String,
-        required: true
-    },
-    admissionDate: {
-        type: Date,
-        default: Date.now
-    },
-    dischargeDate: {
-        type: Date
-    },
-    totalBill: {
-        type: Number,
-        required: true
-    },
-    patientImage: {
-        type: String, // ImageKit ka image URL
-        required: true
-    },
-    status: {
-        type: String,
-        enum: ['working', 'final'], // 'working' = Hospital me hai, 'final' = Discharged/Free
-        default: 'working'
-    },
-    addedBy: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'user', // Staff member jisne entry ki
-        required: true
-    }
-}, { timestamps: true })
-
-const patientModel = mongoose.model('patient', patientSchema)
-
-module.exports = patientModel
+module.exports = defineTable('patients', {
+    name: { type: 'text', required: true },
+    age: { type: 'number', required: true },
+    gender: { type: 'text' },
+    phone: { type: 'text' },
+    disease: { type: 'text', required: true },
+    admissionDate: { type: 'date', default: () => new Date() },
+    dischargeDate: { type: 'date' },
+    totalBill: { type: 'number', required: true },
+    patientImage: { type: 'text', required: true }, // ImageKit URL, or the image itself as a data URL
+    status: { type: 'text', values: ['working', 'final'], default: 'working' }, // working = admitted, final = discharged
+    addedBy: { type: 'text', required: true } // Staff member who made the entry
+})

@@ -4,9 +4,10 @@ const jwt = require('jsonwebtoken')
 const bcrypt = require('bcryptjs')
 const { getDemoPassword, isDemoEmail, ensureDemoAccount } = require('../services/demo.service')
 
+const DEMO_LOCKED = 'Demo accounts are shared, so their details cannot be changed.'
+
 function sanitizeUser(user) {
-    const userData = user.toObject ? user.toObject() : { ...user }
-    delete userData.password
+    const { password, ...userData } = user
     return userData
 }
 
@@ -25,9 +26,7 @@ function logout(req, res) {
 async function register(req, res) {
     const { username, email, password, role = 'staff' } = req.body
 
-    const isExist = await userModel.findOne({
-        $or: [{ username }, { email }]
-    })
+    const isExist = await userModel.findAny({ username, email })
 
     if (isExist) {
         return res.status(409).json({ message: 'User already exists!' })
@@ -82,7 +81,7 @@ async function registerStaff(req, res) {
             return res.status(400).json({ message: 'Email and password are required.' })
         }
 
-        const isExist = await userModel.findOne({ $or: [{ username: finalUsername }, { email }] })
+        const isExist = await userModel.findAny({ username: finalUsername, email })
         if (isExist) {
             return res.status(409).json({ message: 'Account already exists.' })
         }
@@ -113,7 +112,7 @@ async function registerStaff(req, res) {
 
 async function getAllUsers(req, res) {
     try {
-        const users = await userModel.find().sort({ createdAt: -1 })
+        const users = await userModel.find({}, '"createdAt" DESC')
         res.status(200).json(users.map(sanitizeUser))
     } catch (error) {
         res.status(500).json({ message: error.message })
@@ -128,11 +127,21 @@ async function updateProfile(req, res) {
             return res.status(404).json({ message: 'User not found.' })
         }
 
-        if (username) user.username = username
-        if (email) user.email = email
-        await user.save()
+        if (isDemoEmail(user.email)) {
+            return res.status(403).json({ message: DEMO_LOCKED })
+        }
 
-        res.status(200).json({ message: 'Profile updated.', user: sanitizeUser(user) })
+        const taken = await userModel.find({ email: email || user.email })
+        const sameName = await userModel.find({ username: username || user.username })
+        if ([...taken, ...sameName].some((other) => other._id !== user._id)) {
+            return res.status(409).json({ message: 'That name or email is already in use.' })
+        }
+        const updated = await userModel.update(user._id, {
+            username: username || user.username,
+            email: email || user.email
+        })
+
+        res.status(200).json({ message: 'Profile updated.', user: sanitizeUser(updated) })
     } catch (error) {
         res.status(500).json({ message: error.message })
     }
@@ -146,13 +155,19 @@ async function changePassword(req, res) {
             return res.status(404).json({ message: 'User not found.' })
         }
 
+        if (isDemoEmail(user.email)) {
+            return res.status(403).json({ message: DEMO_LOCKED })
+        }
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({ message: 'Current and new password are required.' })
+        }
+
         const valid = await bcrypt.compare(currentPassword, user.password)
         if (!valid) {
             return res.status(401).json({ message: 'Current password is incorrect.' })
         }
 
-        user.password = await bcrypt.hash(newPassword, 10)
-        await user.save()
+        await userModel.update(user._id, { password: await bcrypt.hash(newPassword, 10) })
 
         res.status(200).json({ message: 'Password updated successfully.' })
     } catch (error) {
@@ -170,11 +185,7 @@ async function deleteUser(req, res) {
             return res.status(404).json({ message: 'User not found.' })
         }
 
-        if (user.role === 'doctor') {
-            await Doctor.deleteMany({ userId: user._id })
-        }
-
-        await userModel.findByIdAndDelete(req.params.id)
+        await userModel.remove(user._id) // a doctor's profile goes with the account
         res.status(200).json({ message: 'User deleted successfully.' })
     } catch (error) {
         res.status(500).json({ message: error.message })

@@ -1,11 +1,12 @@
 const patientModel = require('../model/patient.model');
-const mongoose = require('mongoose');
+const userModel = require('../model/user.model');
+const pool = require('../db/pool');
 const { uploadFile } = require('../services/storage.service');
 
 // 1. Add New Patient (Staff Only)
 async function addPatient(req, res) {
     try { // Ensure 'status' is extracted and saved
-        const { name, age, disease, totalBill, status } = req.body;
+        const { name, age, gender, phone, disease, totalBill, status } = req.body;
 
         if (!req.file) {
             return res.status(400).json({ message: "Patient Image (DP) is required!" });
@@ -17,6 +18,8 @@ async function addPatient(req, res) {
         const patient = await patientModel.create({
             name,
             age,
+            gender,
+            phone,
             disease,
             totalBill,
             status: status || 'working', // Default to 'working' if not provided
@@ -36,7 +39,7 @@ async function addPatient(req, res) {
 // 2. Get All Patients (Staff / Admin)
 async function getAllPatients(req, res) {
     try {
-        const patients = await patientModel.find().populate("addedBy", "username email");
+        const patients = await userModel.fillIn(await patientModel.find(), 'addedBy', ['username', 'email']);
         res.status(200).json({
             message: "Patients fetched successfully!",
             patients
@@ -50,22 +53,11 @@ async function getAllPatients(req, res) {
 async function getPatientById(req, res) {
     try {
         const { id } = req.params;
-        let patient;
-
-        // Check if it's a valid ObjectId
-        if (mongoose.Types.ObjectId.isValid(id)) {
-            patient = await patientModel.findById(id).populate("addedBy", "username");
+        const found = await patientModel.findById(id);
+        if (!found) {
+            return res.status(404).json({ message: `Patient with ID '${id}' not found!` });
         }
-
-        // If not found by ID, or if it's not a valid ID, try by a token number
-        if (!patient) {
-            // This assumes a 'tokenNo' field exists on the patient model.
-            patient = await patientModel.findOne({ tokenNo: id }).populate("addedBy", "username");
-        }
-
-        if (!patient) {
-            return res.status(404).json({ message: `Patient with ID or Token '${id}' not found!` });
-        }
+        const [patient] = await userModel.fillIn([found], 'addedBy', ['username']);
         res.status(200).json({ patient });
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -75,11 +67,10 @@ async function getPatientById(req, res) {
 // 4. Edit Patient Data
 async function updatePatient(req, res) {
     try {
-        const updatedPatient = await patientModel.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true }
-        );
+        const updatedPatient = await patientModel.update(req.params.id, req.body);
+        if (!updatedPatient) {
+            return res.status(404).json({ message: "Patient not found!" });
+        }
         res.status(200).json({
             message: "Patient updated successfully!",
             patient: updatedPatient
@@ -92,7 +83,7 @@ async function updatePatient(req, res) {
 // 5. Delete Patient Data
 async function deletePatient(req, res) {
     try {
-        await patientModel.findByIdAndDelete(req.params.id);
+        await patientModel.remove(req.params.id);
         res.status(200).json({ message: "Patient record deleted successfully!" });
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -102,14 +93,13 @@ async function deletePatient(req, res) {
 // 6. Discharge Patient (Receipt Download & Status 'final/free')
 async function dischargePatient(req, res) {
     try {
-        const patient = await patientModel.findByIdAndUpdate(
-            req.params.id,
-            {
-                status: 'final',
-                dischargeDate: new Date()
-            },
-            { new: true }
-        );
+        const patient = await patientModel.update(req.params.id, {
+            status: 'final',
+            dischargeDate: new Date()
+        });
+        if (!patient) {
+            return res.status(404).json({ message: "Patient not found!" });
+        }
 
         res.status(200).json({
             message: "Patient Discharged Successfully! Status changed to FREE/FINAL.",
@@ -132,25 +122,17 @@ async function dischargePatient(req, res) {
 // 7. Admin Dashboard Analytics
 async function getAdminDashboard(req, res) {
     try {
-        const totalPatients = await patientModel.countDocuments();
-        const activePatients = await patientModel.countDocuments({ status: 'working' });
-        const dischargedPatients = await patientModel.countDocuments({ status: 'final' });
-
-        // Total Earnings calculate karna
-        const totalEarnings = await patientModel.aggregate([
-            { $group: { _id: null, total: { $sum: "$totalBill" } } }
-        ]);
-
-        const totalEarningAmount = totalEarnings.length > 0 ? totalEarnings[0].total : 0;
+        const { rows: [stats] } = await pool.query(`
+            SELECT count(*)::int AS "totalPatients",
+                count(*) FILTER (WHERE status = 'working')::int AS "activePatients",
+                count(*) FILTER (WHERE status = 'final')::int AS "dischargedPatients",
+                coalesce(sum("totalBill"), 0) AS "totalEarnings"
+            FROM patients
+        `);
 
         res.status(200).json({
             message: "Admin Dashboard Data Fetched!",
-            stats: {
-                totalPatients,
-                activePatients,      // Hospital me jo abhi hain ('working')
-                dischargedPatients,  // Jo discharge ho chuke hain ('final')
-                totalEarnings: totalEarningAmount
-            }
+            stats
         });
     } catch (error) {
         res.status(500).json({ message: error.message });

@@ -1,27 +1,10 @@
-const mongoose = require("mongoose");
+const defineTable = require('../db/table')
 
-const appointmentSchema = new mongoose.Schema(
-  {
-    patientId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "patient",
-      required: true,
-    },
-    doctorId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Doctor",
-      required: true,
-    },
-    appointmentDate: { type: Date, required: true },
-    tokenNumber: { type: Number, required: true }, // Queue Number (e.g. #1, #2)
-    reason: { type: String }, // Symptoms/Checkup
-    status: {
-      type: String,
-      enum: ["Scheduled", "Completed", "Cancelled"],
-      default: "Scheduled",
-    },
-  },
-  { timestamps: true },
-);
-
-module.exports = mongoose.model("Appointment", appointmentSchema);
+module.exports = defineTable('appointments', {
+    patientId: { type: 'text', required: true },
+    doctorId: { type: 'text', required: true },
+    appointmentDate: { type: 'date', required: true },
+    tokenNumber: { type: 'number', required: true }, // Queue Number (e.g. #1, #2)
+    reason: { type: 'text' }, // Symptoms/Checkup
+    status: { type: 'text', values: ['Scheduled', 'Completed', 'Cancelled'], default: 'Scheduled' }
+})

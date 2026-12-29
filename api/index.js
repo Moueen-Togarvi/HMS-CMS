@@ -4,7 +4,7 @@ const ConnectDB = require('../src/db/db')
 
 module.exports = async (req, res) => {
     if (req.url !== '/api/health') {
-        const missing = ['MONGO_URI', 'TOKEN'].filter((name) => !process.env[name])
+        const missing = ['DATABASE_URL', 'TOKEN'].filter((name) => !process.env[name])
         try {
             if (missing.length) throw new Error(`Missing settings: ${missing.join(', ')}`)
             await ConnectDB()

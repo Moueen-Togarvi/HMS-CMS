@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import API from '../services/api';
 import Sidebar from '../components/Sidebar';
+import { useAuth } from '../context/AuthContext';
 
 const StaffSettings = () => {
+    const { user, login } = useAuth();
     const [activeTab, setActiveTab] = useState('profile');
     const [profile, setProfile] = useState({
         name: '',
@@ -21,14 +23,14 @@ const StaffSettings = () => {
     const [msg, setMsg] = useState({ type: '', text: '' });
 
     useEffect(() => {
-        const user = JSON.parse(localStorage.getItem('user')) || {};
+        if (!user) return;
         setProfile({
-            name: user.name || 'Staff Member',
-            email: user.email || 'staff@hospital.com',
+            name: user.username || '',
+            email: user.email || '',
             phone: user.phone || 'N/A',
             role: user.role || 'staff'
         });
-    }, []);
+    }, [user]);
 
     // Profile Update Handler
     const handleProfileUpdate = async (e) => {
@@ -37,10 +39,8 @@ const StaffSettings = () => {
         setLoading(true);
 
         try {
-            await API.put('/auth/update-profile', profile);
-            
-            const currentUser = JSON.parse(localStorage.getItem('user')) || {};
-            localStorage.setItem('user', JSON.stringify({ ...currentUser, ...profile }));
+            const res = await API.put('/auth/update-profile', { username: profile.name, email: profile.email });
+            login(res.data.user);
 
             setMsg({ type: 'success', text: 'Profile details updated successfully!' });
         } catch (err) {
@@ -64,7 +64,7 @@ const StaffSettings = () => {
         setLoading(true);
         try {
             await API.put('/auth/change-password', {
-                oldPassword: passwordData.oldPassword,
+                currentPassword: passwordData.oldPassword,
                 newPassword: passwordData.newPassword
             });
 

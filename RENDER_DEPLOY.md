@@ -12,7 +12,7 @@ This repo is ready for a two-service Render deploy:
 3. Select this repository.
 4. Render will read `render.yaml`.
 5. When prompted, enter the backend secrets:
-   - `MONGO_URI`
+   - `DATABASE_URL` (a Postgres connection string, for example from a free Neon project)
    - `TOKEN`
    - `IMAGEKIT_PRIVATE_KEY`
 6. Create the Blueprint.
@@ -42,7 +42,7 @@ Backend web service:
 - Health Check Path: `/api/health`
 - Environment Variables:
   - `NODE_ENV=production`
-  - `MONGO_URI=<your MongoDB URI>`
+  - `DATABASE_URL=<your Postgres connection string>`
   - `TOKEN=<your JWT token>`
   - `IMAGEKIT_PRIVATE_KEY=<your ImageKit private key>`
   - `FRONTEND_URL=<your frontend Render URL>`
